@@ -1,0 +1,4 @@
+NotoSansKR-Medium-subset.ttf
+- 원본: Noto Sans KR (Google, Adobe). SIL Open Font License 1.1.
+- 이 파일은 원본 가변 글꼴에서 굵기 500 인스턴스를 만들고, 한글 음절과 기본 문자만 남긴 부분 글꼴입니다.
+- 라이선스 전문: https://openfontlicense.org/open-font-license-official-text/
