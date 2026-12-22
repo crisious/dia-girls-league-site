@@ -2,6 +2,7 @@
 
 <h1>다이아몬드 걸즈 리그</h1>
 <p><strong>Diamond Girls League · Web Play</strong></p>
+<p><strong>한국어</strong> · <a href="README.en.md">English</a> · <a href="README.zh-CN.md">中文</a> · <a href="README.ja.md">日本語</a></p>
 <p>신생 구단 <strong>블루밍 스타즈</strong>의 감독이 되어 선수 카드를 스카우트하고,<br>10단계 승강제 프로야구 리그 정상에 도전하는 방치형 야구 구단 운영 시뮬레이션</p>
 
 <p>
