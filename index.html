@@ -4,10 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="다이아걸즈">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101226">
 <title>다이아몬드 걸즈 리그 · 웹 플레이</title>
-<meta name="description" content="미소녀 야구 선수 카드로 팀을 꾸리는 방치형 프로야구 운영 시뮬레이션 (웹 테스트판)">
+<meta name="description" content="미소녀 야구 선수 카드로 팀을 꾸리는 방치형 프로야구 운영 시뮬레이션 (웹 플레이)">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 16 16 30 2 16Z' fill='%23ff6fae'/%3E%3C/svg%3E">
 <style>
   html, body {
@@ -41,20 +46,106 @@
   #loading_text {
     position: fixed;
     inset: 0;
+    z-index: 9000;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+    background: radial-gradient(circle at 50% 35%, #23183b 0%, #101226 70%);
     color: #ff6fae;
-    font: 600 22px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    font: 600 22px/1.5 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
     text-align: center;
     box-sizing: border-box;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.36s ease, visibility 0.36s ease;
   }
-  #loading_text small { color: #969bbe; font-size: 14px; font-weight: 400; }
-  #loading_text pre { color: #969bbe; font-size: 12px; max-width: 80vw; white-space: pre-wrap; }
-  .spin { width: 40px; height: 40px; margin-bottom: 18px; background: #ff6fae; transform: rotate(45deg); animation: s 1.2s ease-in-out infinite; }
-  @keyframes s { 50% { transform: rotate(225deg) scale(.7); background: #5ad1ff; } }
+  #loading_text.is-ready {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  #loading_text p {
+    margin: 0 0 6px;
+  }
+  #loading_text small {
+    color: #9da3c9;
+    font-size: 13.5px;
+    font-weight: 400;
+    max-width: min(88vw, 440px);
+  }
+  #loading_text pre {
+    color: #c8b8d6;
+    font-size: 12px;
+    max-width: 82vw;
+    white-space: pre-wrap;
+    margin-top: 12px;
+  }
+  .spin {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 18px;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #ff6fae, #ffd166);
+    box-shadow: 0 0 24px rgba(255, 111, 174, 0.45);
+    transform: rotate(45deg);
+    animation: s 1.2s ease-in-out infinite;
+  }
+  @keyframes s {
+    50% {
+      transform: rotate(225deg) scale(.72);
+      background: linear-gradient(135deg, #5ad1ff, #ff6fae);
+    }
+  }
+  .load_box {
+    width: min(84vw, 380px);
+    margin: 14px 0 10px;
+  }
+  .load_meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #f4ecf5;
+  }
+  #load_pct {
+    color: #ffd166;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+  }
+  #load_bytes {
+    color: #c7cbe6;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .progress_track {
+    width: 100%;
+    height: 11px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 144, 170, 0.35);
+    box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+  }
+  #load_bar {
+    width: 0%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff6fae 0%, #ff9cc2 48%, #5ad1ff 100%);
+    box-shadow: 0 0 14px rgba(255, 111, 174, 0.55);
+    transition: width 0.16s ease-out;
+  }
+  #load_stage {
+    margin-top: 8px;
+    color: #b7bddf;
+    font-size: 13px;
+    font-weight: 500;
+  }
   #landscape_toast {
     position: fixed;
     left: 50%;
@@ -97,10 +188,20 @@
 <div id="app_shell">
   <canvas id="the_canvas_id"></canvas>
 </div>
-<div id="loading_text">
+<div id="loading_text" role="status" aria-live="polite">
   <div class="spin"></div>
-  <p>다이아몬드 걸즈 리그 불러오는 중…</p>
-  <small>처음 한 번은 10MB 정도를 내려받아요. 진행 상황은 이 브라우저에 저장됩니다.</small>
+  <p>다이아몬드 걸즈 리그</p>
+  <div class="load_box">
+    <div class="load_meta">
+      <span id="load_pct">0%</span>
+      <span id="load_bytes">0.00 MB 수신 중…</span>
+    </div>
+    <div class="progress_track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="load_track">
+      <div id="load_bar"></div>
+    </div>
+    <div id="load_stage">게임 엔진과 한글 글꼴을 불러오는 중…</div>
+  </div>
+  <small>진행 상황은 이 브라우저에 저장되며, 재방문 시 더 빠르게 열립니다.</small>
 </div>
 <div id="landscape_toast" role="status" aria-live="polite">
   <div class="toast_body">
@@ -110,7 +211,7 @@
   <button id="landscape_toast_close" type="button" aria-label="가로 화면 안내 닫기">닫기</button>
 </div>
 <script type="module">
-  import init from "./pkg/diamond_girls_league.js";
+  import init, { set_korean_font_bytes, start_web_app } from "./pkg/diamond_girls_league.js";
 
   const toast = document.getElementById("landscape_toast");
   const closeBtn = document.getElementById("landscape_toast_close");
@@ -153,9 +254,177 @@
   document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
   updateLandscapeToast();
 
-  init().catch((e) => {
-    const el = document.getElementById("loading_text");
-    if (el) el.innerHTML = "<p>게임을 불러오지 못했어요.</p><pre>" + String(e) + "</pre>";
+  // PWA Service Worker 안전 등록
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+    });
+  }
+
+  const loadingEl = document.getElementById("loading_text");
+  const loadPctEl = document.getElementById("load_pct");
+  const loadBytesEl = document.getElementById("load_bytes");
+  const loadBarEl = document.getElementById("load_bar");
+  const loadTrackEl = document.getElementById("load_track");
+  const loadStageEl = document.getElementById("load_stage");
+
+  // eframe 첫 프레임 구동(is-ready 클래스 부여) 시 부드럽게 페이드아웃 후 DOM에서 제거
+  if (loadingEl) {
+    const removeAfterFade = () => {
+      if (loadingEl.parentNode) {
+        loadingEl.remove();
+      }
+    };
+    const observer = new MutationObserver(() => {
+      if (loadingEl.classList.contains("is-ready")) {
+        observer.disconnect();
+        loadingEl.addEventListener("transitionend", removeAfterFade, { once: true });
+        setTimeout(removeAfterFade, 500);
+      }
+    });
+    observer.observe(loadingEl, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  const MB = 1048576;
+  const formatMB = (bytes) => (bytes / MB).toFixed(2) + " MB";
+
+  // 병렬 다운로드 진행 상태 추적 (WASM + 한글 폰트)
+  const progressState = {
+    wasm: { loaded: 0, total: 0, exact: false, done: false, fallbackEst: 5.1 * MB },
+    font: { loaded: 0, total: 0, exact: false, done: false, fallbackEst: 2.56 * MB },
+  };
+  let renderedPct = 0;
+
+  function renderProgress(stageText) {
+    if (stageText && loadStageEl) {
+      loadStageEl.textContent = stageText;
+    }
+    const items = [progressState.wasm, progressState.font];
+    const totalLoaded = items.reduce((acc, s) => acc + s.loaded, 0);
+    const allDone = items.every((s) => s.done);
+    const allExact = items.every((s) => s.exact && s.total > 0);
+
+    let pct;
+    if (allDone) {
+      pct = 100;
+    } else if (allExact) {
+      const exactTotal = items.reduce((acc, s) => acc + s.total, 0);
+      pct = Math.min(99, Math.round((totalLoaded / Math.max(1, exactTotal)) * 100));
+    } else {
+      // Content-Length 미제공 또는 gzip/br 전송 시: 추정 크기 기반의 부드러운 단조 증가 곡선
+      const estTotal = items.reduce((acc, s) => {
+        if (s.done) return acc + s.loaded;
+        if (s.exact && s.total > 0) return acc + Math.max(s.total, s.loaded);
+        const est = Math.max(s.fallbackEst, s.loaded * 1.18);
+        return acc + est;
+      }, 0);
+      const rawPct = Math.round((totalLoaded / Math.max(1, estTotal)) * 96);
+      pct = Math.min(96, Math.max(renderedPct, rawPct));
+    }
+
+    renderedPct = Math.max(renderedPct, pct);
+    if (loadPctEl) loadPctEl.textContent = renderedPct + "%";
+    if (loadBarEl) loadBarEl.style.width = renderedPct + "%";
+    if (loadTrackEl) loadTrackEl.setAttribute("aria-valuenow", String(renderedPct));
+
+    if (loadBytesEl) {
+      if (allDone) {
+        loadBytesEl.textContent = formatMB(totalLoaded) + " / " + formatMB(totalLoaded);
+      } else if (allExact) {
+        const exactTotal = items.reduce((acc, s) => acc + s.total, 0);
+        loadBytesEl.textContent = formatMB(totalLoaded) + " / " + formatMB(exactTotal);
+      } else {
+        loadBytesEl.textContent = formatMB(totalLoaded) + " 수신 중…";
+      }
+    }
+  }
+
+  async function fetchStreamBytes(url, slot) {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status} (${url})`);
+    }
+    const contentLength = Number(response.headers.get("content-length") || 0);
+    const contentEncoding = response.headers.get("content-encoding");
+    // gzip/br 압축 전송 중에는 ReadableStream이 압축 해제된 바이트를 반환하므로 exact 판정에서 제외
+    if (contentLength > 0 && !contentEncoding) {
+      slot.total = contentLength;
+      slot.exact = true;
+    } else if (contentLength > 0) {
+      slot.fallbackEst = Math.max(slot.fallbackEst, contentLength * 2.4);
+    }
+    renderProgress();
+
+    if (!response.body || typeof response.body.getReader !== "function") {
+      const buf = new Uint8Array(await response.arrayBuffer());
+      slot.loaded = buf.byteLength;
+      slot.total = buf.byteLength;
+      slot.exact = true;
+      slot.done = true;
+      renderProgress();
+      return buf;
+    }
+
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value && value.byteLength > 0) {
+        chunks.push(value);
+        received += value.byteLength;
+        slot.loaded = received;
+        if (slot.exact && received > slot.total) {
+          // 예상보다 큰 스트림(프록시 압축 해제 등) 수신 시 폴백 모드로 안전 전환
+          slot.exact = false;
+        }
+        renderProgress();
+      }
+    }
+    slot.loaded = received;
+    slot.total = received;
+    slot.exact = true;
+    slot.done = true;
+    renderProgress();
+
+    const merged = new Uint8Array(received);
+    let offset = 0;
+    for (const chunk of chunks) {
+      merged.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return merged;
+  }
+
+  async function boot() {
+    const wasmUrl = new URL("./pkg/diamond_girls_league_bg.wasm", import.meta.url);
+    const fontUrl = new URL("./fonts/NotoSansKR-Medium-subset.ttf", import.meta.url);
+
+    const [wasmBytes, fontBytes] = await Promise.all([
+      fetchStreamBytes(wasmUrl, progressState.wasm),
+      fetchStreamBytes(fontUrl, progressState.font).catch((err) => {
+        console.warn("한글 글꼴 비동기 로드 실패(기본 글꼴로 진행):", err);
+        progressState.font.done = true;
+        renderProgress();
+        return null;
+      }),
+    ]);
+
+    renderProgress("WebAssembly 엔진 초기화 중…");
+    await init({ module_or_path: wasmBytes });
+    if (fontBytes && fontBytes.byteLength > 0) {
+      set_korean_font_bytes(fontBytes);
+    }
+    renderProgress("경기장 입장 중…");
+    start_web_app();
+  }
+
+  boot().catch((e) => {
+    if (loadingEl) {
+      loadingEl.classList.remove("is-ready");
+      loadingEl.innerHTML = "<p>게임을 불러오지 못했어요.</p><pre>" + String(e) + "</pre>";
+    }
   });
 </script>
 </body>
