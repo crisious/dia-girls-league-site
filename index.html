@@ -2,32 +2,157 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#101226">
 <title>다이아몬드 걸즈 리그 · 웹 플레이</title>
 <meta name="description" content="미소녀 야구 선수 카드로 팀을 꾸리는 방치형 프로야구 운영 시뮬레이션 (웹 테스트판)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 30 16 16 30 2 16Z' fill='%23ff6fae'/%3E%3C/svg%3E">
 <style>
-  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #101226; }
-  canvas#the_canvas_id { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #101226;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  #app_shell {
+    position: fixed;
+    inset: 0;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    box-sizing: border-box;
+    background: #101226;
+  }
+  canvas#the_canvas_id {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
   #loading_text {
-    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #ff6fae; font: 600 22px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; text-align: center;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: max(20px, env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+    color: #ff6fae;
+    font: 600 22px/1.6 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    text-align: center;
+    box-sizing: border-box;
   }
   #loading_text small { color: #969bbe; font-size: 14px; font-weight: 400; }
   #loading_text pre { color: #969bbe; font-size: 12px; max-width: 80vw; white-space: pre-wrap; }
   .spin { width: 40px; height: 40px; margin-bottom: 18px; background: #ff6fae; transform: rotate(45deg); animation: s 1.2s ease-in-out infinite; }
   @keyframes s { 50% { transform: rotate(225deg) scale(.7); background: #5ad1ff; } }
+  #landscape_toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    max-width: min(92vw, 440px);
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(24, 16, 36, 0.94);
+    border: 1.5px solid rgba(255, 111, 174, 0.78);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    color: #f4ecf5;
+    font: 500 13.5px/1.45 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    touch-action: manipulation;
+  }
+  #landscape_toast.visible { display: flex; }
+  #landscape_toast .toast_body { flex: 1; min-width: 0; }
+  #landscape_toast strong { display: block; color: #ff90aa; font-size: 14.5px; margin-bottom: 2px; }
+  #landscape_toast span { display: block; color: #d6c7dc; font-size: 12.5px; }
+  #landscape_toast button {
+    flex: 0 0 auto;
+    min-width: 52px;
+    min-height: 38px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 144, 170, 0.75);
+    border-radius: 8px;
+    background: #ff90aa;
+    color: #120c1a;
+    font: 700 13px/1 "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
 </style>
 </head>
 <body>
-<canvas id="the_canvas_id"></canvas>
+<div id="app_shell">
+  <canvas id="the_canvas_id"></canvas>
+</div>
 <div id="loading_text">
   <div class="spin"></div>
   <p>다이아몬드 걸즈 리그 불러오는 중…</p>
   <small>처음 한 번은 10MB 정도를 내려받아요. 진행 상황은 이 브라우저에 저장됩니다.</small>
 </div>
+<div id="landscape_toast" role="status" aria-live="polite">
+  <div class="toast_body">
+    <strong>가로 화면(Landscape) 권장</strong>
+    <span>기기를 가로로 돌리면 경기장과 메뉴를 더 넓고 편하게 조작할 수 있어요.</span>
+  </div>
+  <button id="landscape_toast_close" type="button" aria-label="가로 화면 안내 닫기">닫기</button>
+</div>
 <script type="module">
   import init from "./pkg/diamond_girls_league.js";
+
+  const toast = document.getElementById("landscape_toast");
+  const closeBtn = document.getElementById("landscape_toast_close");
+  const STORAGE_KEY = "dgl_landscape_toast_dismissed";
+  let dismissed = false;
+  try {
+    dismissed = sessionStorage.getItem(STORAGE_KEY) === "1";
+  } catch (_) {}
+
+  function isMobilePortrait() {
+    const w = window.innerWidth || 0;
+    const h = window.innerHeight || 0;
+    if (h <= w) return false;
+    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    return coarse || Math.min(w, h) <= 900;
+  }
+
+  function updateLandscapeToast() {
+    if (!toast) return;
+    if (!dismissed && isMobilePortrait()) {
+      toast.classList.add("visible");
+    } else {
+      toast.classList.remove("visible");
+    }
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+      dismissed = true;
+      try {
+        sessionStorage.setItem(STORAGE_KEY, "1");
+      } catch (_) {}
+      updateLandscapeToast();
+    });
+  }
+
+  window.addEventListener("resize", updateLandscapeToast, { passive: true });
+  window.addEventListener("orientationchange", updateLandscapeToast, { passive: true });
+  // iOS Safari 핀치 제스처 확대 방지
+  document.addEventListener("gesturestart", (e) => e.preventDefault(), { passive: false });
+  updateLandscapeToast();
+
   init().catch((e) => {
     const el = document.getElementById("loading_text");
     if (el) el.innerHTML = "<p>게임을 불러오지 못했어요.</p><pre>" + String(e) + "</pre>";
