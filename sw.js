@@ -7,9 +7,9 @@
 // - 화면을 열 때는 네트워크가 먼저다. 새 배포는 새로고침 한 번으로 반영되고, 끊겼으면 마지막으로 받아 둔 버전이 통째로 열린다.
 // - 그림은 폴더별 캐시에서 먼저 찾는다. 폴더 내용이 바뀐 배포에서는 그 폴더만 새로 받는다.
 
-const BUILD = "84ebbd72fdd4";
+const BUILD = "55191040a4cf";
 /** 앱 셸: [주소, SHA-256] */
-const SHELL = [["./index.html", "6fc8c130071dc4b8851758173076a04795a5c1d2de305954a281fe77b8a51ea3"], ["./pkg/diamond_girls_league.js?v=84ebbd72fdd4", "dda7a7534a0a5138909182df0ec31201814f6539623ba9facb3717cc64a76625"], ["./pkg/diamond_girls_league_bg.wasm?v=84ebbd72fdd4", "31df5b3442bdd84f4b9a71099bcaf945543034405e69ee264beb946da6523619"], ["./fonts/NotoSansKR-Medium-subset.ttf?v=84ebbd72fdd4", "093c01d2b36e6e070551aebffcc4bb5c196757b2de41f3748ceb8687abe9db04"], ["./manifest.webmanifest", "280ebc1ae260c30701c20e52bf587dea7f7f698db0d3660df43d8106a642e41b"], ["./icons/icon-192.png", "e4054075bc8ee29295322796a9304fb946f5bd49ad4883e13d66afbdd69ead1f"], ["./icons/icon-512.png", "4b06cda22ce98a3f0eaaaa072c6927083ff9e25ae96a02e772aa1024a58e309c"], ["./icons/apple-touch-icon.png", "b6d034acab4db6ab0ac3eafc1983c923bc58e7bb3eb46671d873fdbcdc6d53f9"]];
+const SHELL = [["./index.html", "4566b17e6a4ae6a034198c985526f3a4811dd6912a9054025589bdefb2e81378"], ["./pkg/diamond_girls_league.js?v=55191040a4cf", "c8eb0cc80ff62ad5edc0764fb1c11328cafda2727cc689744e96fe5b13e991a3"], ["./pkg/diamond_girls_league_bg.wasm?v=55191040a4cf", "d549f618c2cd31caf596836ecfc29075ade4538d50e6f1eff5b4781dcebf038a"], ["./fonts/NotoSansKR-Medium-subset.ttf?v=55191040a4cf", "093c01d2b36e6e070551aebffcc4bb5c196757b2de41f3748ceb8687abe9db04"], ["./manifest.webmanifest", "280ebc1ae260c30701c20e52bf587dea7f7f698db0d3660df43d8106a642e41b"], ["./icons/icon-192.png", "e4054075bc8ee29295322796a9304fb946f5bd49ad4883e13d66afbdd69ead1f"], ["./icons/icon-512.png", "4b06cda22ce98a3f0eaaaa072c6927083ff9e25ae96a02e772aa1024a58e309c"], ["./icons/apple-touch-icon.png", "b6d034acab4db6ab0ac3eafc1983c923bc58e7bb3eb46671d873fdbcdc6d53f9"]];
 /** 그림 폴더: { 폴더: 내용 해시 } */
 const ASSETS = {"cards": "c3032ede61c7adcf", "cards_theme": "c72a68854af39d96", "portraits": "1a9b81c521c1f2a1", "cheer": "c95bac0792268200", "staff": "373ba21bc40787be", "facilities": "e32ccb164ca899f5", "themes": "53f2d015240bedfe", "crowd": "35efaf53849595cd"};
 
